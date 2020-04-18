@@ -6,7 +6,7 @@
 *Basically* we will be using IdentityServer4 since they are good with security. Being someone not really good with security, using a tool to do this job can really be helpful.
 
 Table of Contents:
-1. [API Setup](https://github.com/reiniellematt/SecureTodoList/wiki/APISetup)
-2. [Web Application Setup](https://github.com/reiniellematt/SecureTodoList/wiki/WebAppSetup)
-3. [IdentityServer Setup](https://github.com/reiniellematt/SecureTodoList/wiki/IdServSetup)
+1. [API Setup](https://github.com/reiniellematt/SecureTodoList/wiki/1-WebAPI-Setup)
+2. [Web Application Setup](https://github.com/reiniellematt/SecureTodoList/wiki/2-Web-Application-Setup)
+3. [IdentityServer Setup](https://github.com/reiniellematt/SecureTodoList/wiki/3-IdentityServer4-Setup)
 
