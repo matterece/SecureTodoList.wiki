@@ -30,6 +30,7 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
 5. Create a new model/class. Add a ```TodoItem.cs``` file.
     ```csharp
     using System;
+    using System.ComponentModel.DataAnnotations;
 
     namespace SecureTodoList.Api.Models
     {
@@ -41,9 +42,10 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
 
             public string Title { get; set; }
 
+            [DataType(DataType.Date)]
             public DateTime DueDate { get; set; }
 
-            public bool IsDone { get; set; }
+            public bool IsDone { get; set; } = false;
         }
     }
     ```
@@ -89,4 +91,93 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
 
     ![Screenshot of the SecureTodoList.db](./Images/SecureTodoListDB_1.png "Screenshot of the SecureTodoList.db")
 
+### Controller Setup
 
+1. Add a new file called ```TodoContoller.cs``` and add the database context.
+    ```csharp
+    using Microsoft.AspNetCore.Mvc;
+    using SecureTodoList.Api.Data;
+
+    namespace SecureTodoList.Api.Controllers
+    {
+        [Route("api/[controller]")]
+        [ApiController]
+        public class TodoController : ControllerBase
+        {
+            private readonly ApplicationDbContext _context;
+
+            public TodoController(ApplicationDbContext context)
+            {
+                _context = context;
+            }
+        }
+    }
+    ```
+
+2. Add a new ```Get``` method that returns all items.
+    ```csharp
+    // GET api/todo
+    [HttpGet]
+    public async Task<IActionResult> Get()
+    {
+        var items = await _context.TodoItems.ToListAsync();
+
+        return Ok(items);
+    }
+    ```
+
+3. Add a new ```Post``` method that creates a new item once called. It will take in a ```TodoItem``` as a parameter.
+    ```csharp
+    // POST api/todo
+    [HttpPost]
+    public async Task<IActionResult> Post([FromBody] TodoItem newItem)
+    {
+        _context.Entry(newItem).State = EntityState.Added;
+
+        var ok = await _context.SaveChangesAsync();
+        if (ok.Equals(1))
+        {
+            // Will return the newly created item.
+            return Ok(newItem);
+        }
+        else
+        {
+            return BadRequest();
+        }
+    }
+    ```
+
+4. Add a new ```PutMarkDone``` method that will set the ```IsDone``` property of a todo item to ```true```.
+    ```csharp
+    // PUT api/todo/markdone/{id}
+    [HttpPut("markdone/{id}")]
+    public async Task<IActionResult> PutMarkDone(int id)
+    {
+        var item = await _context.TodoItems.FirstOrDefaultAsync(t =>t.Id == id);
+        if (item == null)
+        {
+            return NotFound();
+        }
+        item.IsDone = true;
+        _context.Entry(item).State = EntityState.Modified;
+        var ok = await _context.SaveChangesAsync();
+        if (ok.Equals(1))
+        {
+            return Ok();
+        }
+        else
+        {
+            return StatusCode(500);
+        }
+    }
+    ```
+
+Optionally, you can add ```GetById``` or ```Delete``` methods, but so far we will not be using it in our application.
+
+5. Run the app and test it either through the SwaggerUI or through tools such as [Postman](https://www.postman.com/) or [Insomnia](https://insomnia.rest/).
+    
+    ![Screenshot of SwaggerUI](./Images/Swagger1.png "Screenshot of SwaggerUI")
+
+    ![Screenshot of Postman](./Images/Postman1.png "Screenshot of Postman")
+
+A couple of things to notice here, ```userId``` is null, since we will be adding that later once we have the users. Also, the ```dueDate``` looks weird even though we specified in the class that it is a Date. It is fine since we are letting EntityFramework manage our code.
