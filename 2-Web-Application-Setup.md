@@ -174,3 +174,64 @@ For the next steps, you can choose either to replace the homepage for the actual
     Run the application. If there are no items yet, create an item through the SwaggerUI since we are adding the creation of items function later.
 
     ![Screenshot of the Todo Homepage](./Images/AppScreenshots/TodoHome1.png "Screenshot of the Todo Homepage")
+
+### Marking items as "done"
+
+1. Edit the ```Index.cshtml``` to surround the button with a form and to add an action to the button.
+
+    ```html
+    <!-- code above -->
+    <form method="post">
+        <button asp-page-handler="MarkDone" asp-route-itemId="@item.Id" class="btn btn-danger btn-sm">x</button>
+    </form>
+    <!-- code below -->
+    ```
+
+    The form will be a ```POST``` method that will try to send something to the database. 
+    
+    In the button, we can see ```asp-page-handler="MarkDone"``` that tells us to call a method with the name ```MarkDone``` and since we are in a ```POST``` form, it ASP.NET Core will find something like ```OnPostMarkDone```. The ```asp-route-itemId``` just tells us to append this to the route as a parameter which will be the current item's ID.
+
+2. Edit the ```Index.cshtml.cs``` to add the method for marking the item as done.
+
+    ```cs
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.RazorPages;
+    using Newtonsoft.Json;
+    using SecureTodoList.Web.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+
+    namespace SecureTodoList.Web.Pages.Todo
+    {
+        public class IndexModel : PageModel
+        {
+            // code here
+
+            public async Task<IActionResult> OnPostMarkDoneAsync(int itemId)
+            {
+                if (!ModelState.IsValid)
+                {
+                    return Page();
+                }
+
+                using (var client = _clientFactory.CreateClient())
+                {
+                    var response = await client.PutAsync($"https://localhost:5001/api/todo/markdone/{itemId}", null);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(500);
+                    }
+
+                    return RedirectToPage();
+                }
+            }
+        }
+    }
+    ```
+
+    The first if statement just checks the state of the page. The succeeding code sends a ```PUT``` request to the API to update our todo item. We will be needing to just send the id so we don't to send a message that is why the second argument is ```null```.
+
+    ![Screen recording of marking an item as done.](./GIFs/Markdone.gif "Screen recording of marking an item as done.")
