@@ -120,11 +120,13 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
     [HttpGet]
     public async Task<IActionResult> Get()
     {
-        var items = await _context.TodoItems.ToListAsync();
+        var items = await _context.TodoItems.Where(t => !t.IsDone).ToListAsync();
 
         return Ok(items);
     }
     ```
+
+    Notice that there is a ```Where``` clause that just states that we will only get the todoitems which are not yet done.
 
 3. Add a new ```Post``` method that creates a new item once called. It will take in a ```TodoItem``` as a parameter.
     ```csharp
