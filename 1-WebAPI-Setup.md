@@ -134,6 +134,8 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] TodoItem newItem)
     {
+        newItem.UserId = null;
+
         _context.Entry(newItem).State = EntityState.Added;
 
         var ok = await _context.SaveChangesAsync();
@@ -148,6 +150,8 @@ Edit ```Properties/launchSettings.json``` of the WebAPI project.
         }
     }
     ```
+
+    We are writing ```newItem.UserId = null``` because it should not contain anything yet since the current user's ID will fill that later.
 
 4. Add a new ```PutMarkDone``` method that will set the ```IsDone``` property of a todo item to ```true```.
     ```csharp
