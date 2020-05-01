@@ -9,4 +9,3 @@ Table of Contents:
 1. [API Setup](https://github.com/reiniellematt/SecureTodoList/wiki/1-WebAPI-Setup)
 2. [Web Application Setup](https://github.com/reiniellematt/SecureTodoList/wiki/2-Web-Application-Setup)
 3. [IdentityServer Setup](https://github.com/reiniellematt/SecureTodoList/wiki/3-IdentityServer4-Setup)
-

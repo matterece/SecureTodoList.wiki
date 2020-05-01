@@ -150,7 +150,11 @@ For the next steps, you can choose either to replace the homepage for the actual
             {
                 using (var client = _clientFactory.CreateClient())
                 {
-                    var response = await client.GetAsync("https://localhost:5001/api/todo");
+                    client.DefaultRequestHeaders.Clear();
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    client.BaseAddress = new Uri("https://localhost:5001");
+
+                    var response = await client.GetAsync("/api/todo");
 
                     if (!response.IsSuccessStatusCode)
                     {
@@ -218,7 +222,11 @@ For the next steps, you can choose either to replace the homepage for the actual
 
                 using (var client = _clientFactory.CreateClient())
                 {
-                    var response = await client.PutAsync($"https://localhost:5001/api/todo/markdone/{itemId}", null);
+                    client.DefaultRequestHeaders.Clear();
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    client.BaseAddress = new Uri("https://localhost:5001");
+
+                    var response = await client.PutAsync($"/api/todo/markdone/{itemId}", null);
 
                     if (!response.IsSuccessStatusCode)
                     {
